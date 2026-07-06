@@ -27,7 +27,7 @@ class UserController extends AbstractController
         $page = $request->query->get('page', 0);
 
         list($users, $err) = $this->userService->getPaginatedUserList($limit, $page);
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return $this->json($err->getMessage(), $err->getCode());
         }
 
@@ -40,7 +40,7 @@ class UserController extends AbstractController
         $data = json_decode($request->getContent(), true);
 
         list($user, $err) = $this->userService->createUser($data);
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return $this->json(json_decode($err->getMessage(), true), $err->getCode());
         }
 
@@ -51,7 +51,7 @@ class UserController extends AbstractController
     public function geCurrenttUser(): Response
     {
         list($user, $err) = $this->userService->getUser($this->getUser()->getId());
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return $this->json('User not found', 404);
         }
 
@@ -64,7 +64,7 @@ class UserController extends AbstractController
         $data = json_decode($request->getContent(), true);
 
         list($user, $err) = $this->userService->updateUser($this->getUser()->getId(), $data);
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return $this->json(json_decode($err->getMessage(), true), $err->getCode());
         }
 
@@ -75,7 +75,7 @@ class UserController extends AbstractController
     public function deleteCurrentUser(): Response
     {
         list($_, $err) = $this->userService->deleteUser($this->getUser()->getId());
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return $this->json(json_decode($err->getMessage(), true), $err->getCode());
         }
 
@@ -88,7 +88,7 @@ class UserController extends AbstractController
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
         list($user, $err) = $this->userService->getUser($id);
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return $this->json(json_decode($err->getMessage(), true), $err->getCode());
         }
 
@@ -103,7 +103,7 @@ class UserController extends AbstractController
         $data = json_decode($request->getContent(), true);
 
         list($user, $err) = $this->userService->updateUser($id, $data);
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return $this->json(json_decode($err->getMessage(), true), $err->getCode());
         }
 
@@ -116,7 +116,7 @@ class UserController extends AbstractController
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
         list($_, $err) = $this->userService->deleteUser($id);
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return $this->json(json_decode($err->getMessage(), true), $err->getCode());
         }
 
