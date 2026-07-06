@@ -31,7 +31,14 @@
             })
             .then(data => {
                 game = data;
-                currentTurn = game.turns[game.turns.length - 1];
+
+                if (game.turns === null) {
+                    console.log("a");
+                    currentTurn = createTurn();
+                }
+                else {
+                    currentTurn = game.turns[game.turns.length - 1];
+                }
             })
             .catch(error => {
                 if(error.message === 'Unauthorized') {

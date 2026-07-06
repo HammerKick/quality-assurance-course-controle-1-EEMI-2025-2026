@@ -32,13 +32,13 @@ class TurnService
     public function createNewTurn(Game $game): array
     {
         list($_, $err) = $this->checkIsAbleToCreateNewTurn($game);
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return [null, $err];
         }
 
         $turn = $this->generateTurn($game);
         $cards = self::shuffleDeck(self::generateDeck());
-        $turn->setDeck($deck);
+        $turn->setDeck($cards);
         $turn->setStatus('waging');
 
         $this->turnRepository->save($turn, true);
@@ -48,16 +48,16 @@ class TurnService
 
     public function checkIsAbleToCreateNewTurn(Game $game): array
     {
-        if(!in_array($game->getStatus(), ['playing', 'created'])) {
+        if (!in_array($game->getStatus(), ['playing', 'created'])) {
             return [null, new \Error('The game has not started', 409)];
         }
 
-        if($game->getTurns()->count() === 0) {
+        if ($game->getTurns()->count() === 0) {
             return [$game, null];
         }
 
         $lastTurn = $game->getTurns()->last();
-        if(!in_array($lastTurn->getStatus(), ['draw', 'won', 'lost'])) {
+        if (!in_array($lastTurn->getStatus(), ['draw', 'won', 'lost'])) {
             return [null, new \Error('A turn is already playing', 409)];
         }
 
@@ -99,11 +99,11 @@ class TurnService
     public function getTurn(string $id, User $user): array
     {
         $turn = $this->turnRepository->findOneBy(['id' => $id]);
-        if($turn === null) {
+        if ($turn === null) {
             return [null, new \Error('Turn not found', 404)];
         }
 
-        if($turn->getGame()->getUser()->getId() !== $user->getId()) {
+        if ($turn->getGame()->getUser()->getId() !== $user->getId()) {
             return [null, new \Error('You are not allowed to see this turn', 403)];
         }
 
@@ -113,16 +113,16 @@ class TurnService
     public function wageTurn(string $id, User $user, array $data): array
     {
         list($turn, $err) = $this->getTurn($id, $user);
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return [null, $err];
         }
 
-        if($turn->getStatus() !== 'waging') {
+        if ($turn->getStatus() !== 'waging') {
             return [null, new \Error('You can not wage this turn', 409)];
         }
 
         list($turn, $errors) = $this->checkPayloadIsValidForWageTurn($data, $turn);
-        if(!empty($errors)) {
+        if (!empty($errors)) {
             $err = new \Error(json_encode($errors), 400);
             return [null, $err];
         }
@@ -144,12 +144,12 @@ class TurnService
         $form->submit($data);
         $errors = [];
 
-        if(!$form->isValid()) {
+        if (!$form->isValid()) {
             $errors = FormService::getFormErrors($form);
             return [null, $errors];
         }
 
-        if($turn->getWager() > $turn->getGame()->getUser()->getWallet()) {
+        if ($turn->getWager() > $turn->getGame()->getUser()->getWallet()) {
             $errors = ['wager' => 'You do not have enough money'];
             return [null, $errors];
         }
@@ -161,7 +161,7 @@ class TurnService
     {
         $turn->setPlayerHand(new Hand());
         list($card, $err) = $this->drawTopCard($turn);
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return [null, $err];
         }
 
@@ -169,32 +169,32 @@ class TurnService
 
 
         list($card, $err) = $this->drawTopCard($turn);
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return [null, $err];
         }
 
         $turn->getPlayerHand()->addCard($card);
-        
+
         list($hand, $err) = $this->handService->calculateScore($turn->getPlayerHand());
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return [null, $err];
         }
-        
+
         $turn->setPlayerHand($hand);
-        
+
         $turn->setDealerHand(new Hand());
         list($card, $err) = $this->drawTopCard($turn);
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return [null, $err];
         }
 
         $turn->getDealerHand()->addCard($card);
 
         list($hand, $err) = $this->handService->calculateScore($turn->getDealerHand());
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return [null, $err];
         }
-        
+
         $turn->setDealerHand($hand);
 
         $turn->setLastUpdateDate(new \DateTime());
@@ -206,11 +206,11 @@ class TurnService
 
     public function drawTopCard(Turn $turn): array
     {
-        if(!in_array($turn->getStatus(), ['playing'])) {
+        if (!in_array($turn->getStatus(), ['playing'])) {
             return [null, new \Error('You can not draw a card', 409)];
         }
 
-        if(count($turn->getDeck()) === 0) {
+        if (count($turn->getDeck()) === 0) {
             $deck = self::shuffleDeck(self::generateDeck());
             $turn->setDeck($deck);
         }
@@ -225,25 +225,25 @@ class TurnService
     public function hitTurn(string $id, User $user): array
     {
         list($turn, $err) = $this->getTurn($id, $user);
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return [null, $err];
         }
 
         list($card, $err) = $this->drawTopCard($turn);
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return [null, $err];
         }
 
         $turn->getPlayerHand()->addCard($card);
-        
+
         list($hand, $err) = $this->handService->calculateScore($turn->getPlayerHand());
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return [null, $err];
         }
-        
+
         $turn->setPlayerHand($hand);
 
-        if($turn->getPlayerHand()->getIsBusted()) {
+        if ($turn->getPlayerHand()->getIsBusted()) {
             $turn->setStatus('busted');
         }
 
@@ -255,11 +255,11 @@ class TurnService
     public function standTurn(string $id, User $user): array
     {
         list($turn, $err) = $this->getTurn($id, $user);
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return [null, $err];
         }
 
-        if($turn->getStatus() !== 'playing') {
+        if ($turn->getStatus() !== 'playing') {
             return [null, new \Error('You can not stand', 409)];
         }
 
@@ -271,23 +271,23 @@ class TurnService
 
     public function dealerAutoDraw(Turn $turn): array
     {
-        if($turn->getStatus() !== 'dealer') {
+        if ($turn->getStatus() !== 'dealer') {
             return [null, new \Error('You can not draw a card', 409)];
         }
 
-        while($turn->getDealerHand()->getScore() < 17) {
+        while ($turn->getDealerHand()->getScore() < 17) {
             list($card, $err) = $this->drawTopCard($turn);
-            if($err instanceof \Error) {
+            if ($err instanceof \Error) {
                 return [null, $err];
             }
 
             $turn->getDealerHand()->addCard($card);
 
             list($hand, $err) = $this->handService->calculateScore($turn->getDealerHand());
-            if($err instanceof \Error) {
+            if ($err instanceof \Error) {
                 return [null, $err];
             }
-            
+
             $turn->setDealerHand($hand);
         }
 
@@ -299,13 +299,13 @@ class TurnService
 
     public function distributeGains(Turn $turn): array
     {
-        if($turn->getStatus() !== 'distributeGains') {
+        if ($turn->getStatus() !== 'distributeGains') {
             return [null, new \Error('You can not distribute gains', 409)];
         }
 
         $turn->setLastUpdateDate(new \DateTime());
 
-        if($turn->getPlayerHand()->getIsBusted()) {
+        if ($turn->getPlayerHand()->getIsBusted()) {
             $turn->setStatus('lost');
             $this->em->getRepository(Turn::class)->save($turn);
             return [$turn, null];
@@ -313,12 +313,12 @@ class TurnService
 
         $gains = $turn->getWager();
 
-        if($turn->getPlayerHand()->getIsBlackjack()) {
+        if ($turn->getPlayerHand()->getIsBlackjack()) {
             $gains = $gains * 2;
         }
 
-        if($turn->getDealerHand()->getIsBusted() === true) {
- 
+        if ($turn->getDealerHand()->getIsBusted() === true) {
+
             $turn->getGame()->getUser()->addToWallet($gains + $turn->getWager());
             $turn->setStatus('won');
             $this->em->getRepository(Turn::class)->save($turn);
@@ -327,13 +327,13 @@ class TurnService
             return [$turn, null];
         }
 
-        if($turn->getDealerHand()->getScore() > $turn->getPlayerHand()->getScore()) {
+        if ($turn->getDealerHand()->getScore() > $turn->getPlayerHand()->getScore()) {
             $turn->setStatus('lost');
             $this->em->getRepository(Turn::class)->save($turn);
             return [$turn, null];
         }
 
-        if($turn->getDealerHand()->getIsBlackjack() && $turn->getPlayerHand()->getIsBlackjack()) {
+        if ($turn->getDealerHand()->getIsBlackjack() && $turn->getPlayerHand()->getIsBlackjack()) {
             $turn->setStatus('draw');
             $turn->getGame()->getUser()->addToWallet($turn->getWager());
             $this->em->getRepository(Turn::class)->save($turn);
@@ -341,7 +341,7 @@ class TurnService
             return [$turn, null];
         }
 
-        if($turn->getDealerHand()->getScore() === $turn->getPlayerHand()->getScore()) {
+        if ($turn->getDealerHand()->getScore() === $turn->getPlayerHand()->getScore()) {
             $turn->getGame()->getUser()->addToWallet($turn->getWager());
             $turn->setStatus('draw');
             $this->em->getRepository(Turn::class)->save($turn);
@@ -354,8 +354,7 @@ class TurnService
         $turn->setStatus('won');
         $this->em->getRepository(Turn::class)->save($turn);
         $this->em->getRepository(User::class)->save($turn->getGame()->getUser());
-            
+
         return [$turn, null];
     }
-
 }
