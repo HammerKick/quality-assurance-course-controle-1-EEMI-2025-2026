@@ -27,17 +27,17 @@ class GameService
     {
         $criteria = [];
 
-        if(!empty($userId)) {
+        if (!empty($userId)) {
             $criteria['user'] = $userId;
         }
 
         $games = $this->gameRepository->findBy($criteria, [], $limit, $page * $limit);
-        return [$games, null];        
+        return [$games, null];
     }
 
     public function createGame(User $user): array
     {
-        if($user->getWallet() < 10) {
+        if ($user->getWallet() < 10) {
             return [null, new \Error('Not enough money to create a game', 400)];
         }
 
@@ -61,12 +61,12 @@ class GameService
     public function initializeGame(Game $game): array
     {
         list($turn, $err) = $this->turnService->createNewTurn($game);
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return [null, $err];
         }
 
         $game->setStatus('playing');
-        $game->setLastUpdateDate(new \DateTime());   
+        $game->setLastUpdateDate(new \DateTime());
         $game->addTurn($turn);
         $this->gameRepository->save($game);
 
@@ -76,11 +76,11 @@ class GameService
     public function getGame(string $id, User $user): array
     {
         $game = $this->gameRepository->find($id);
-        if($game === null) {
+        if ($game === null) {
             return [null, new \Error('Game not found', 404)];
         }
 
-        if($game->getUser()->getId() !== $user->getId() && in_array('ROLE_ADMIN', $user->getRoles()) === false) {
+        if ($game->getUser()->getId() !== $user->getId() && in_array('ROLE_ADMIN', $user->getRoles()) === false) {
             return [null, new \Error('You are not allowed to access this game', 403)];
         }
 
@@ -90,7 +90,7 @@ class GameService
     public function deleteGame(string $id, User $user): array
     {
         list($game, $err) = $this->getGame($id, $user);
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return [null, $err];
         }
 
@@ -98,5 +98,4 @@ class GameService
 
         return [null, null];
     }
-
 }

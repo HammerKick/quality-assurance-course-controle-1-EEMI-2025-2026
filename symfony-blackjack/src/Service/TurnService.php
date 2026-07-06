@@ -160,6 +160,7 @@ class TurnService
     public function initializeTurn(Turn $turn): array
     {
         $turn->setPlayerHand(new Hand());
+        $turn->setStatus("playing");
         list($card, $err) = $this->drawTopCard($turn);
         if ($err instanceof \Error) {
             return [null, $err];

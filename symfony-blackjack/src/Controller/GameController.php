@@ -21,7 +21,7 @@ class GameController extends AbstractController
     public function getListOfGames(Request $request): Response
     {
         $userId = null;
-        if(in_array('ROLE_ADMIN', $this->getUser()->getRoles()) === false){
+        if (in_array('ROLE_ADMIN', $this->getUser()->getRoles()) === false) {
             $userId = $this->getUser()->getId();
         }
 
@@ -29,7 +29,7 @@ class GameController extends AbstractController
         $page = $request->query->get('page', 0);
 
         list($games, $err) = $this->gameService->getPaginatedGameList($limit, $page, $userId);
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return $this->json($err->getMessage(), $err->getCode());
         }
 
@@ -40,12 +40,12 @@ class GameController extends AbstractController
     public function createGame(): Response
     {
         list($game, $err) = $this->gameService->createGame($this->getUser());
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return $this->json($err->getMessage(), $err->getCode());
         }
 
         list($game, $err) = $this->gameService->initializeGame($game);
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return $this->json($err->getMessage(), $err->getCode());
         }
 
@@ -56,7 +56,7 @@ class GameController extends AbstractController
     public function getGame(string $id): Response
     {
         list($game, $err) = $this->gameService->getGame($id, $this->getUser());
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return $this->json($err->getMessage(), $err->getCode());
         }
 
@@ -67,7 +67,7 @@ class GameController extends AbstractController
     public function deleteGame(string $id): Response
     {
         list($_, $err) = $this->gameService->deleteGame($id, $this->getUser());
-        if($err instanceof \Error) {
+        if ($err instanceof \Error) {
             return $this->json($err->getMessage(), $err->getCode());
         }
 

@@ -7,7 +7,7 @@
     export let value: number
 </script>
 
-<div class="bg-white flex flex-col items-center justify-between rounded-xl card-hover p-4 min-h-48 min-w-36 m-1 {suit}" transition:slide={{ delay: 250, duration: 300, easing: quintOut, axis: 'x' }}>
+<div class="bg-white text-black flex flex-col items-center justify-between rounded-xl card-hover p-4 min-h-48 min-w-36 m-1 {suit}" transition:slide={{ delay: 250, duration: 300, easing: quintOut, axis: 'x' }}>
     <div class="text-start w-full">
         <iconify-icon icon={"bi:suit-"+suit+"-fill"}/>
     </div>

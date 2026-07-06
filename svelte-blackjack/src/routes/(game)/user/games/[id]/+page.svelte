@@ -29,11 +29,11 @@
                     return response.json()
                 }
             })
-            .then(data => {
+            .then(async data => {
                 game = data;
 
                 if (game.turns.length === 0) {
-                    currentTurn = createTurn();
+                    currentTurn = await createTurn();
                 }
                 else {
                     currentTurn = game.turns[game.turns.length - 1];
@@ -88,7 +88,6 @@
 				wager: (document.getElementById('wager') as HTMLInputElement).value
 			})
         }).then(response => {
-            console.log("est");
                 if(response.status === 401) {
                     throw new Error('Unauthorized');
                 }
