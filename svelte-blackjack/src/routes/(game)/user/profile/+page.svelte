@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
 
-    const user = null;
+    let user: any = null;
 
     async function getUser() {
         return fetch('http://127.0.0.1:8888/user/profile', {
@@ -9,10 +9,11 @@
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': 'Bearer ' + localStorage.getItem('token') || ''
-            }}).then(response => {
+            }}).then(async response => {
                 if(response.status === 401) {
                     throw new Error('Unauthorized');
                 }
+                user = await response.json();
             })
             .catch(error => {
                 if(error.message === 'Unauthorized') {
@@ -21,6 +22,8 @@
                 }
             });
     }
+    console.log(user);
+
 </script>
 
 

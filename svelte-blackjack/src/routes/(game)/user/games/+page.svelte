@@ -29,6 +29,7 @@
 
     async function deleteGame(id: string) {
         actionOnGame = id;
+        console.log(localStorage.getItem('token'));
         return fetch('http://127.0.0.1:8888/game/'+id, {
             method: 'DELETE',
             headers: {
