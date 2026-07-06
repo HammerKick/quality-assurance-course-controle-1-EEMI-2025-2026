@@ -32,8 +32,7 @@
             .then(data => {
                 game = data;
 
-                if (game.turns === null) {
-                    console.log("a");
+                if (game.turns.length === 0) {
                     currentTurn = createTurn();
                 }
                 else {
@@ -77,17 +76,19 @@
     async function wageTurn(e: Event) {
         waging = true;
         displayWageError = false;
+        console.log((document.getElementById('wager') as HTMLInputElement).value);
 
         return fetch('http://127.0.0.1:8888/turn/'+currentTurn.id+'/wage', {
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json',
-                'Bearer': 'Authorization ' + localStorage.getItem('token') || '',
+            'Authorization': 'Bearer ' + localStorage.getItem("token"),
             },
             body: JSON.stringify({
 				wager: (document.getElementById('wager') as HTMLInputElement).value
 			})
         }).then(response => {
+            console.log("est");
                 if(response.status === 401) {
                     throw new Error('Unauthorized');
                 }
